@@ -9,8 +9,8 @@ Turn FASTQ files plus sample metadata into an analyzed, reproducible result dire
 
 ## Preconditions
 
-- Run `pwsh -NoProfile -File scripts/check_environment.ps1` first. If it fails, read `references/environment.md` and fix the missing component before running data.
-- The default workspace contains `workflows/EasyMicrobiome` (scripts, `win/*.exe`), `databases/usearch/rdp_16s_v18.fa`, and `runtime/R`. The script resolves the workspace as the parent of the scripts folder, or from `AMPLICON_HOME`, `AMPLICON_WORK_ROOT`, `AMPLICON_RSCRIPT`, `AMPLICON_R_LIB`, `AMPLICON_BIN_DIR`, `AMPLICON_RDP_DB`.
+- Run `pwsh -NoProfile -File <skill-dir>/scripts/check_environment.ps1 -ProjectHome <workspace>` first (or `scripts\check_environment.ps1` when running inside the full project workspace). If it fails, read `references/environment.md` and fix the missing component before running data.
+- `<workspace>` is the directory containing `workflows/EasyMicrobiome` (scripts, `win/*.exe`), `databases/usearch/rdp_16s_v18.fa`, and `runtime/R` (or set `AMPLICON_HOME` / `AMPLICON_WORK_ROOT`, `AMPLICON_RSCRIPT`, `AMPLICON_R_LIB`, `AMPLICON_BIN_DIR`, `AMPLICON_RDP_DB`). When installed as a skill, the wrappers live under `<skill-dir>/scripts/`; `-ProjectHome` points them to the analysis workspace.
 - `run_microeco_downstream.R`, `summarize_results.R`, and `check_environment.ps1` must sit next to `run_easyamplicon_core.ps1` (they do in this skill).
 - On Windows, avoid non-ASCII paths for R, vsearch/usearch, and PNG devices. Use the ASCII junction described in `references/environment.md`; the wrapper already prefers `C:\Users\25075\amplicon-project` when it exists.
 
@@ -24,10 +24,11 @@ Turn FASTQ files plus sample metadata into an analyzed, reproducible result dire
 ## Run the workflow
 
 1. Inspect input files and metadata; reject duplicate IDs, missing mates, or malformed sample names early.
-2. From the workspace root, run the core pipeline and microeco downstream analysis:
+2. Run the core pipeline and microeco downstream analysis (`<skill-dir>` is the installed skill folder; inside the full project workspace use `scripts\run_easyamplicon_core.ps1` without `-ProjectHome`):
 
 ```powershell
-pwsh -NoProfile -File scripts\run_easyamplicon_core.ps1 `
+pwsh -NoProfile -File <skill-dir>\scripts\run_easyamplicon_core.ps1 `
+  -ProjectHome <workspace> `
   -RawDir input\raw `
   -MetadataFile input\metadata\metadata.txt `
   -OutDir output\EasyAmplicon `
@@ -42,7 +43,7 @@ Useful switches: `-Layout single`, `-FeatureMethod otu`, `-Comparisons "NPK-CK",
 
 ```powershell
 $env:R_LIBS_USER = 'C:\Users\25075\amplicon-lib'
-& 'C:\Users\25075\amplicon-runtime\R\bin\Rscript.exe' scripts\run_microeco_downstream.R `
+& 'C:\Users\25075\amplicon-runtime\R\bin\Rscript.exe' <skill-dir>\scripts\run_microeco_downstream.R `
   --input output\EasyAmplicon\result --output output\EasyAmplicon\result\microeco
 ```
 

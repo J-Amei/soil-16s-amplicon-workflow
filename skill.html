@@ -71,11 +71,11 @@
             <h2>安装与调用</h2>
             <ol>
               <li>下载本页的 <code class="inline">soil-16s-amplicon-workflow.zip</code> 并解压到 Codex skills 目录（Windows 通常为 <code class="inline">%USERPROFILE%\.codex\skills\soil-16s-amplicon-workflow</code>）。</li>
-              <li>确保工作区包含 <code class="inline">workflows/EasyMicrobiome</code>、<code class="inline">databases/usearch/rdp_16s_v18.fa</code> 与 <code class="inline">runtime/R</code>；如路径不同，按 <a href="#environment">环境搭建说明</a> 设置 <code class="inline">AMPLICON_*</code> 环境变量。</li>
+              <li>确保分析工作区包含 <code class="inline">workflows/EasyMicrobiome</code>、<code class="inline">databases/usearch/rdp_16s_v18.fa</code> 与 <code class="inline">runtime/R</code>；运行时用 <code class="inline">-ProjectHome &lt;workspace&gt;</code> 指向该工作区，或按 <a href="skill/soil-16s-amplicon-workflow/references/environment.md">环境搭建说明</a> 设置 <code class="inline">AMPLICON_*</code> 环境变量。</li>
               <li>在 Codex 对话中显式调用：<code class="inline">$soil-16s-amplicon-workflow 分析 input/raw 中的土壤 16S 数据</code>。</li>
             </ol>
             <pre class="code"><span class="c"># 检查环境</span>
-pwsh -NoProfile -File scripts\check_environment.ps1</pre>
+pwsh -NoProfile -File <skill-dir>\scripts\check_environment.ps1 -ProjectHome <workspace></pre>
             <p>完整自然语言调用规范见 <a href="skill/soil-16s-amplicon-workflow/SKILL.md">SKILL.md</a>；安装环境见 <a href="skill/soil-16s-amplicon-workflow/references/environment.md">references/environment.md</a>。</p>
           </section>
 
@@ -93,17 +93,18 @@ pwsh -NoProfile -File scripts\check_environment.ps1</pre>
           <section class="doc-section" id="commands">
             <h2>运行命令</h2>
             <h3>从原始 FASTQ 一键运行</h3>
-            <pre class="code">pwsh -NoProfile -File scripts\run_easyamplicon_core.ps1 `
+            <pre class="code">pwsh -NoProfile -File <skill-dir>\scripts\run_easyamplicon_core.ps1 `
+  -ProjectHome <workspace> `
   -RawDir input\raw `
   -MetadataFile input\metadata\metadata.txt `
   -OutDir output\EasyAmplicon `
   -Layout paired -FeatureMethod asv `
   -StripLeft 0 -StripRight 0 `
   -RarefyDepth 0 -WithMicroeco</pre>
-            <p>官方 CRA002352 演示使用的参数为 <code class="inline">-StripLeft 29 -StripRight 18 -RarefyDepth 10000 -WithMicroeco</code>。可用开关：<code class="inline">-Comparisons "NPK-CK","M-CK"</code>、<code class="inline">-SkipRefChimera</code>、<code class="inline">-SkipPlots</code>、<code class="inline">-SkipCompare</code>、<code class="inline">-KeepTemp</code>。</p>
+            <p>如果脚本位于完整项目工作区的 <code class="inline">scripts/</code> 下，可省略 <code class="inline">-ProjectHome</code>。官方 CRA002352 演示使用的参数为 <code class="inline">-StripLeft 29 -StripRight 18 -RarefyDepth 10000 -WithMicroeco</code>。可用开关：<code class="inline">-Comparisons "NPK-CK","M-CK"</code>、<code class="inline">-SkipRefChimera</code>、<code class="inline">-SkipPlots</code>、<code class="inline">-SkipCompare</code>、<code class="inline">-KeepTemp</code>。</p>
             <h3>只做 microeco 下游分析</h3>
             <pre class="code">$env:R_LIBS_USER = 'C:\Users\25075\amplicon-lib'
-& 'C:\Users\25075\amplicon-runtime\R\bin\Rscript.exe' scripts\run_microeco_downstream.R `
+& 'C:\Users\25075\amplicon-runtime\R\bin\Rscript.exe' <skill-dir>\scripts\run_microeco_downstream.R `
   --input output\EasyAmplicon\result --output output\EasyAmplicon\result\microeco</pre>
           </section>
 
