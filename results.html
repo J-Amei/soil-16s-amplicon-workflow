@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="土壤 16S rRNA 工作流在两组官方数据（EasyAmplicon GSA CRA002352 与 microeco soil_microb）上的完整分析结果与图表。">
+  <title>演示结果 · Soil 16S Amplicon Workflow</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img src="assets/logo.svg" alt="Logo">
+        <span class="brand-text">Soil 16S Workflow<small>Codex Skill</small></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-label="打开导航" onclick="document.getElementById('nav').classList.toggle('open')">☰</button>
+      <nav class="nav" id="nav" aria-label="主导航">
+        <a href="index.html">首页</a>
+        <a href="index.html#pipeline">分析流程</a>
+        <a class="active" href="results.html">演示结果</a>
+        <a href="skill.html">Skill 文档</a>
+        <a href="index.html#quickstart">快速开始</a>
+      </nav>
+      <a class="btn btn-primary btn-small" href="assets/soil-16s-amplicon-workflow.zip" download>下载 Skill</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-head">
+      <div class="container">
+        <span class="eyebrow">Official demo results</span>
+        <h1>两组官方数据的分析结果</h1>
+        <p class="lead">下面所有数字和图表都来自本项目实际运行输出，不是示意数据。第一组用于验证 EasyAmplicon 从原始 FASTQ 到差异分析的完整流程；第二组用于展示农田土壤/根际场景下的 microeco 下游分析。</p>
+        <div class="dataset-switch">
+          <a href="#cra002352">① EasyAmplicon · GSA CRA002352（18 样本）</a>
+          <a href="#soil-microb">② microeco · soil_microb 农田土壤（90 样本）</a>
+          <a href="#methods">方法与口径说明</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="dataset-section" id="cra002352">
+      <div class="container">
+        <div class="dataset-head">
+          <div>
+            <span class="eyebrow">Demo 01 · EasyAmplicon official test data</span>
+            <h2 id="cra-title">EasyAmplicon 官方流程测试数据</h2>
+            <p id="cra-subtitle"></p>
+            <p id="cra-note" style="font-size:13.5px"></p>
+            <a class="badge" id="cra-source" href="#" target="_blank" rel="noopener">数据来源</a>
+          </div>
+          <div class="run-badges" id="cra-run-badges"></div>
+        </div>
+
+        <div class="kpi-grid" id="cra-kpis"></div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <h3>α 多样性（分组均值）</h3>
+            <div id="cra-alpha"></div>
+            <p style="font-size:12.5px;margin:10px 0 0">microeco 基于未抽平特征表计算；EasyAmplicon 自身还输出了基于 10,000 reads 抽平表的 α 多样性（`alpha/vegan.txt`）。</p>
+          </div>
+          <div class="panel">
+            <h3>β 多样性与 PERMANOVA</h3>
+            <div id="cra-permanova"></div>
+            <div id="cra-pairwise" style="margin-top:12px"></div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="panel">
+            <h3>门水平物种组成（组均值，%）</h3>
+            <div id="cra-phylum"></div>
+          </div>
+
+          <div class="figure-grid" id="cra-figures"></div>
+
+          <div class="panel">
+            <h3>edgeR 差异 ASV（FDR &lt; 0.05）</h3>
+            <p style="font-size:13.5px">edgeR 在 ASV 水平比较；下表展示所有 FDR &lt; 0.05 的差异 ASV，可按比较组和物种名筛选。</p>
+            <div class="mini-grid" id="cra-edger-cards"></div>
+            <div class="table-tools">
+              <input id="edger-search" type="search" placeholder="搜索 ASV 编号或属名，例如 Niastella / ASV_112">
+              <select id="edger-pair" aria-label="选择比较组">
+                <option value="all">所有比较组</option>
+              </select>
+              <span class="count" id="edger-count"></span>
+            </div>
+            <div class="table-scroll">
+              <table class="data" id="cra-edger-table">
+                <thead><tr><th>比较</th><th>ASV</th><th>属</th><th class="num">log2FC</th><th class="num">FDR</th><th>方向</th></tr></thead>
+                <tbody id="edger-tbody"></tbody>
+              </table>
+            </div>
+            <p id="cra-genus-wilcox" style="font-size:13px;margin-top:12px"></p>
+          </div>
+
+          <div class="callout info">
+            <strong>下载：</strong>
+            <a href="assets/reports/CRA002352_结果摘要.md">中文结果摘要（Markdown）</a> ·
+            <a href="data/cra002352.json">全部结构化结果（JSON）</a> ·
+            <a href="assets/tables/cra_otutab.txt">特征表 otutab.txt</a> ·
+            <a href="assets/tables/cra_taxonomy.txt">物种表 taxonomy.txt</a> ·
+            <a href="assets/tables/cra_alpha_vegan.txt">抽平 α 多样性表</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="dataset-section" id="soil-microb">
+      <div class="container">
+        <div class="dataset-head">
+          <div>
+            <span class="eyebrow">Demo 02 · microeco soil_microb</span>
+            <h2 id="soil-title">microeco 官方农田土壤数据集</h2>
+            <p id="soil-subtitle"></p>
+            <p id="soil-note" style="font-size:13.5px"></p>
+            <a class="badge" id="soil-source" href="#" target="_blank" rel="noopener">数据来源</a>
+          </div>
+          <div class="run-badges" id="soil-run-badges"></div>
+        </div>
+
+        <div class="kpi-grid" id="soil-kpis"></div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <h3>α 多样性（按生态位）</h3>
+            <div id="soil-alpha"></div>
+          </div>
+          <div class="panel">
+            <h3>PERMANOVA（Bray-Curtis，999 次置换）</h3>
+            <div id="soil-permanova"></div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="panel">
+            <h3>门水平物种组成（组均值，%）</h3>
+            <div id="soil-phylum"></div>
+          </div>
+
+          <div class="figure-grid two" id="soil-figures"></div>
+
+          <div class="panel">
+            <h3>属水平差异分析（Wilcoxon，FDR &lt; 0.05）</h3>
+            <p style="font-size:13.5px">按生态位比较，microeco 对 297 个属进行检验（过滤低丰度与未注释属后保留 85 个参与检验），每个对比展示最显著的 8 个差异属。</p>
+            <div class="grid-3" id="soil-diff"></div>
+          </div>
+
+          <div class="callout info">
+            <strong>下载：</strong>
+            <a href="data/soil_microb.json">全部结构化结果（JSON）</a> ·
+            <a href="assets/tables/soil_alpha_diversity.csv">α 多样性表</a> ·
+            <a href="assets/tables/soil_diff_genus_wilcox.csv">属水平差异表</a> ·
+            <a href="assets/tables/soil_PERMANOVA_compartment.csv">PERMANOVA 表</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-tight" id="methods">
+      <div class="container">
+        <div class="panel">
+          <h3>方法与口径说明</h3>
+          <ul style="color:var(--muted);font-size:14px">
+            <li><strong>EasyAmplicon 演示</strong>：使用官方测试数据 GSA CRA002352 的全部 18 个样本，按官方参数左切 29 bp（10 bp barcode + 19 bp 引物）、右切 18 bp、MaxEE_rate 0.01、UNOISE3 ASV、RDP 16S v18 注释并抽平至 10,000 reads。</li>
+            <li><strong>两套 α 多样性</strong>：EasyAmplicon 的 <code>alpha/vegan.txt</code> 基于 10,000 reads 抽平表；microeco 的 <code>alpha_diversity.csv</code> 基于未抽平特征表（Shannon/Chao1 等）。引用时需注明采用哪一种。</li>
+            <li><strong>差异分析阈值</strong>：EasyAmplicon 的 <code>compare.R</code> 输出 <code>level</code> 列默认对应 FDR &lt; 0.2；本页“显著 ASV”表严格筛选 FDR &lt; 0.05。microeco 属水平 Wilcoxon 采用 BH-FDR 校正，P.adj &lt; 0.05。</li>
+            <li><strong>soil_microb</strong>：直接使用 microeco 内置的官方农田土壤数据（DOI: 10.1007/s11104-024-06847-9），PERMANOVA 999 次置换；Bulk soil 单独分析施肥/轮作时 n = 30。</li>
+            <li><strong>可复现性</strong>：完整分析脚本与原始命令在项目 <code>scripts/</code> 与 <code>demo/README.md</code> 中；所有图表均由实际输出文件复制或渲染而来。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Soil 16S Amplicon Workflow · 真实运行结果展示</p>
+      <div class="footer-links">
+        <a href="index.html">首页</a>
+        <a href="skill.html">Skill 文档</a>
+        <a id="repo-link-footer" href="https://github.com/J-Amei/soil-16s-amplicon-workflow" target="_blank" rel="noopener">GitHub 仓库</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片预览">
+    <button class="lightbox-close" type="button" aria-label="关闭" onclick="closeLightbox()">×</button>
+    <div class="lightbox-inner">
+      <img id="lightbox-img" src="" alt="">
+      <div class="lightbox-caption" id="lightbox-caption"></div>
+    </div>
+  </div>
+  <noscript><div class="container"><div class="callout">需要启用 JavaScript 才能显示交互式结果表格与图片。</div></div></noscript>
+  <script src="data/demo-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

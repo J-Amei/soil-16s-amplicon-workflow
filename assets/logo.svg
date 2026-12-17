@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Soil 16S Workflow">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f7d5a"/>
+      <stop offset="1" stop-color="#143d2a"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#bg)"/>
+  <path d="M10 47c7-5 12-5 19-1 6 3 12 3 18-1 4-2 6-2 8-1v11H10V47Z" fill="#c9932e"/>
+  <path d="M17 42c4-11 11-18 21-22-1 10-6 17-15 22h-6Z" fill="#e8f5ec"/>
+  <path d="M30 40c5-5 11-7 17-6-1 7-6 11-14 12l-3-6Z" fill="#a8d9b8"/>
+  <path d="M20 45c8-8 17-13 27-16" fill="none" stroke="#143d2a" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="25" cy="38" r="2" fill="#c9932e"/>
+  <circle cx="34" cy="32" r="2" fill="#c9932e"/>
+  <circle cx="43" cy="28" r="2" fill="#c9932e"/>
+</svg>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Soil 16S Amplicon Workflow Codex Skill 文档：输入约定、运行命令、参数、输出结构、验证记录与安装方法。">
+  <title>Skill 文档 · Soil 16S Amplicon Workflow</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img src="assets/logo.svg" alt="Logo">
+        <span class="brand-text">Soil 16S Workflow<small>Codex Skill</small></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-label="打开导航" onclick="document.getElementById('nav').classList.toggle('open')">☰</button>
+      <nav class="nav" id="nav" aria-label="主导航">
+        <a href="index.html">首页</a>
+        <a href="index.html#pipeline">分析流程</a>
+        <a href="results.html">演示结果</a>
+        <a class="active" href="skill.html">Skill 文档</a>
+        <a href="index.html#quickstart">快速开始</a>
+      </nav>
+      <a class="btn btn-primary btn-small" href="assets/soil-16s-amplicon-workflow.zip" download>下载 Skill</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-head">
+      <div class="container">
+        <span class="eyebrow">Codex Skill Documentation</span>
+        <h1>soil-16s-amplicon-workflow</h1>
+        <p class="lead">一个面向土壤、根际和其他 16S rRNA 扩增子数据的 Codex skill：把 EasyAmplicon 的原始数据处理与 microeco 的土壤生态统计、图表和报告串成可复现的端到端流程。</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="assets/soil-16s-amplicon-workflow.zip" download>下载 skill 包 (.zip)</a>
+          <a class="btn btn-secondary" href="skill/soil-16s-amplicon-workflow/SKILL.md">查看 SKILL.md</a>
+          <a class="btn btn-secondary" href="skill/soil-16s-amplicon-workflow/references/workflow.md">参数与输出规范</a>
+          <a class="btn btn-secondary" href="skill/soil-16s-amplicon-workflow/references/environment.md">环境搭建说明</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="container skill-layout">
+        <aside class="toc" aria-label="页面目录">
+          <h4>目录</h4>
+          <a href="#purpose">能力与触发场景</a>
+          <a href="#install">安装与调用</a>
+          <a href="#inputs">输入约定</a>
+          <a href="#commands">运行命令</a>
+          <a href="#workflow">流程与参数</a>
+          <a href="#outputs">输出结构</a>
+          <a href="#invariants">关键约束</a>
+          <a href="#benchmarks">验证与基准结果</a>
+          <a href="#files">文件清单</a>
+        </aside>
+
+        <div>
+          <section class="doc-section" id="purpose">
+            <h2>能力与触发场景</h2>
+            <p>当用户提供 16S rRNA 扩增子的原始 FASTQ（双端或单端）、已经处理好的特征表/物种表，或者希望复现 EasyAmplicon + microeco 分析时，使用这个 skill。</p>
+            <div class="grid-2">
+              <div class="card"><h3>原始数据模式</h3><p>从成对 FASTQ 与元数据出发，完成合并、去引物、质控、UNOISE3 ASV/OTU、RDP 16S 注释、α/β 多样性、物种组成、差异分析、图表与报告。</p></div>
+              <div class="card"><h3>下游分析模式</h3><p>已有特征表、物种表和 metadata 时，直接运行 microeco：α/β 多样性、PERMANOVA、门水平组成、属水平 Wilcoxon，以及土壤 pH/SOC/TN 等环境因子的 Mantel、db-RDA 与 Spearman 分析。</p></div>
+            </div>
+          </section>
+
+          <section class="doc-section" id="install">
+            <h2>安装与调用</h2>
+            <ol>
+              <li>下载本页的 <code class="inline">soil-16s-amplicon-workflow.zip</code> 并解压到 Codex skills 目录（Windows 通常为 <code class="inline">%USERPROFILE%\.codex\skills\soil-16s-amplicon-workflow</code>）。</li>
+              <li>确保工作区包含 <code class="inline">workflows/EasyMicrobiome</code>、<code class="inline">databases/usearch/rdp_16s_v18.fa</code> 与 <code class="inline">runtime/R</code>；如路径不同，按 <a href="#environment">环境搭建说明</a> 设置 <code class="inline">AMPLICON_*</code> 环境变量。</li>
+              <li>在 Codex 对话中显式调用：<code class="inline">$soil-16s-amplicon-workflow 分析 input/raw 中的土壤 16S 数据</code>。</li>
+            </ol>
+            <pre class="code"><span class="c"># 检查环境</span>
+pwsh -NoProfile -File scripts\check_environment.ps1</pre>
+            <p>完整自然语言调用规范见 <a href="skill/soil-16s-amplicon-workflow/SKILL.md">SKILL.md</a>；安装环境见 <a href="skill/soil-16s-amplicon-workflow/references/environment.md">references/environment.md</a>。</p>
+          </section>
+
+          <section class="doc-section" id="inputs">
+            <h2>输入约定</h2>
+            <dl class="kv-list">
+              <dt>原始 FASTQ（双端）</dt><dd><code class="inline">input/raw/{SampleID}_1.fq.gz</code> 与 <code class="inline">{SampleID}_2.fq.gz</code>；也支持 <code class="inline">_R1/_R2</code>、<code class="inline">_R1_001</code> 等命名。</dd>
+              <dt>原始 FASTQ（单端）</dt><dd><code class="inline">input/raw/{SampleID}.fq.gz</code>，运行脚本时使用 <code class="inline">-Layout single</code>。</dd>
+              <dt>元数据</dt><dd><code class="inline">input/metadata/metadata.txt</code>，制表符分隔；第一列 <code class="inline">SampleID</code>，必须有 <code class="inline">Group</code> 列，最后建议 <code class="inline">Description</code>；pH、SOC、TN、TP、AP 等土壤理化指标可作为额外数值列。</dd>
+              <dt>样本名规则</dt><dd>只能包含字母、数字、下划线 <code class="inline">_</code>、短横线 <code class="inline">-</code>；不能有点号、空格或中文；必须与 FASTQ 文件名前缀一致。</dd>
+              <dt>运行前确认</dt><dd>双端/单端；测序区域与引物；FASTQ 是否需要从左/右端切除碱基及确切长度；ASV/OTU；分组列；比较组；抽平深度（0 = 自动取最小样本深度）。</dd>
+            </dl>
+          </section>
+
+          <section class="doc-section" id="commands">
+            <h2>运行命令</h2>
+            <h3>从原始 FASTQ 一键运行</h3>
+            <pre class="code">pwsh -NoProfile -File scripts\run_easyamplicon_core.ps1 `
+  -RawDir input\raw `
+  -MetadataFile input\metadata\metadata.txt `
+  -OutDir output\EasyAmplicon `
+  -Layout paired -FeatureMethod asv `
+  -StripLeft 0 -StripRight 0 `
+  -RarefyDepth 0 -WithMicroeco</pre>
+            <p>官方 CRA002352 演示使用的参数为 <code class="inline">-StripLeft 29 -StripRight 18 -RarefyDepth 10000 -WithMicroeco</code>。可用开关：<code class="inline">-Comparisons "NPK-CK","M-CK"</code>、<code class="inline">-SkipRefChimera</code>、<code class="inline">-SkipPlots</code>、<code class="inline">-SkipCompare</code>、<code class="inline">-KeepTemp</code>。</p>
+            <h3>只做 microeco 下游分析</h3>
+            <pre class="code">$env:R_LIBS_USER = 'C:\Users\25075\amplicon-lib'
+& 'C:\Users\25075\amplicon-runtime\R\bin\Rscript.exe' scripts\run_microeco_downstream.R `
+  --input output\EasyAmplicon\result --output output\EasyAmplicon\result\microeco</pre>
+          </section>
+
+          <section class="doc-section" id="workflow">
+            <h2>流程与参数</h2>
+            <p>核心脚本把 EasyAmplicon 2 的短读长流程实现为带日志的非交互式 PowerShell 流程：</p>
+            <ol>
+              <li>校验元数据与 FASTQ 配对（拒绝重复 ID、缺失 mate 和不合规样本名）。</li>
+              <li><code class="inline">vsearch --fastq_mergepairs</code> 合并双端 reads；单端使用 <code class="inline">usearch -fastx_relabel</code>。</li>
+              <li><code class="inline">vsearch --fastx_filter</code> 按 <code class="inline">--fastq_stripleft/--fastq_stripright</code> 切除 5' 端碱基并按 MaxEE_rate 质控。</li>
+              <li><code class="inline">vsearch --derep_fulllength</code> 去冗余，<code class="inline">usearch -unoise3</code> 产生 ASV（或 <code class="inline">usearch -cluster_otus</code> 产生 97% OTU）。</li>
+              <li>可选 <code class="inline">vsearch --uchime_ref</code> 基于 RDP 16S v18 做参考去嵌合。</li>
+              <li><code class="inline">vsearch --usearch_global</code> 构建特征表；<code class="inline">vsearch --sintax</code> 进行 RDP 注释。</li>
+              <li><code class="inline">otutab_filter_nonBac.R</code> 过滤非细菌/古菌、叶绿体和线粒体。</li>
+              <li><code class="inline">otutab_rare.R</code> 抽平；usearch 计算 α 多样性、稀释曲线与多种 β 距离矩阵；usearch 汇总门到属的物种组成。</li>
+              <li>EasyAmplicon R 脚本绘制作图并执行 edgeR 差异分析；<code class="inline">-WithMicroeco</code> 继续运行 microeco 与中文摘要。</li>
+            </ol>
+            <div class="table-wrap">
+              <table class="data">
+                <thead><tr><th>参数</th><th>默认值</th><th>说明</th></tr></thead>
+                <tbody>
+                  <tr><td><code>Layout</code></td><td>paired</td><td>paired / single</td></tr>
+                  <tr><td><code>FeatureMethod</code></td><td>asv</td><td>asv（UNOISE3）或 otu（97% cluster_otus）</td></tr>
+                  <tr><td><code>StripLeft / StripRight</code></td><td>0 / 0</td><td>合并后从两端切除的碱基数（含左侧 barcode）；CRA002352 为 29 / 18</td></tr>
+                  <tr><td><code>MaxEeRate</code></td><td>0.01</td><td>vsearch 期望错误率阈值</td></tr>
+                  <tr><td><code>MinUniqueSize</code></td><td>10</td><td>去冗余最小丰度，浅测序可调低</td></tr>
+                  <tr><td><code>Threads</code></td><td>4</td><td>vsearch 线程数</td></tr>
+                  <tr><td><code>RarefyDepth</code></td><td>0</td><td>0 = 自动取最小样本深度；不能大于最小文库大小</td></tr>
+                  <tr><td><code>Comparisons</code></td><td>自动</td><td>如 <code>NPK-CK</code>；两组时自动比较，3–5 组时自动两两比较</td></tr>
+                  <tr><td><code>WithMicroeco</code></td><td>关闭</td><td>追加 microeco 下游分析与中文 Markdown 摘要</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="doc-section" id="outputs">
+            <h2>输出结构</h2>
+            <pre class="code">&lt;OutDir&gt;/
+  logs/                          每一步的独立日志
+  temp/                          中间文件（默认清理大体积 .fq/.fa，-KeepTemp 保留）
+  result/
+    metadata.txt                 清洗后的元数据
+    otutab.txt / otutab_rare.txt reads count 特征表与抽平表
+    otus.fa / otus.sintax        代表序列与 SINTAX 注释
+    taxonomy.txt / taxonomy2.txt 8 列 / 2 列物种表
+    alpha/vegan.txt              EasyAmplicon 抽平 α 多样性
+    alpha/alpha_rare.txt         稀释曲线数据
+    alpha/*.pdf                  α 多样性图
+    beta/*.txt                   距离矩阵
+    beta/*.pcoa.pdf / *.cpcoa.pdf
+    tax/sum_p|c|o|f|g.txt        各分类级汇总
+    compare/&lt;pair&gt;.txt           edgeR 差异结果（log2FC, FDR, level）
+    compare/&lt;pair&gt;.volcano.pdf
+    microeco/                    α/β、PERMANOVA、属水平差异、环境因子图表与 CSV
+    结果摘要.md                  中文 Markdown 结果摘要</pre>
+          </section>
+
+          <section class="doc-section" id="invariants">
+            <h2>关键约束与排错</h2>
+            <ul>
+              <li><strong>16S 专用：</strong><code class="inline">otutab_filter_nonBac.R</code> 只保留 Bacteria 和 Archaea；真菌 ITS 需要 UNITE 数据库和对应过滤器。</li>
+              <li><strong>样本量与重复：</strong><code class="inline">beta_pcoa.R</code> 至少需要 4 个样本，<code class="inline">beta_cpcoa.R</code> 至少需要 3 个组，edgeR 每组至少需要 2 个生物学重复；脚本会跳过不满足条件的步骤并记录原因。</li>
+              <li><strong>两套 α 多样性：</strong>EasyAmplicon 的 <code class="inline">alpha/vegan.txt</code> 基于抽平表；microeco 的 <code class="inline">alpha_diversity.csv</code> 基于未抽平特征表。报告结果须注明数据来源。</li>
+              <li><strong>差异阈值：</strong>EasyAmplicon 的 <code class="inline">level</code> 列默认对应 FDR &lt; 0.2；论文表格建议报告严格 FDR &lt; 0.05 的数量与 FDR 值。</li>
+              <li><strong>Windows 中文路径：</strong>R 的 Windows 版本和 PNG 设备不兼容含中文的绝对路径，需用 ASCII junction（如 <code class="inline">C:\Users\25075\amplicon-project</code>）或设置 <code class="inline">AMPLICON_*</code> 环境变量；详见 <a href="skill/soil-16s-amplicon-workflow/references/environment.md">environment.md</a>。</li>
+              <li><strong>日志判断：</strong>R 启动时的 locale warning 与 vsearch merge-failure 统计属于正常提示；R 脚本非零退出、缺失核心输出文件才是需要修复的错误。</li>
+              <li><strong>土壤质控建议：</strong>低生物量土壤/根际样本应加入提取和 PCR 阴性对照，并按需使用 <code class="inline">decontam</code>；环境因子相关性不能直接解释为因果。</li>
+            </ul>
+          </section>
+
+          <section class="doc-section" id="benchmarks">
+            <h2>验证与基准结果</h2>
+            <div class="grid-2">
+              <div class="card">
+                <h3>GSA CRA002352 · 18 样本</h3>
+                <ul>
+                  <li>761,435 条质控后序列 → 2,920 个候选 ASV → 2,607 个保留 ASV</li>
+                  <li>PERMANOVA Group R² = 0.2848，P = 0.001</li>
+                  <li>Shannon：OE 6.237 &gt; WT 5.922 &gt; KO 5.840，P = 0.022</li>
+                  <li>edgeR（FDR &lt; 0.05）：OE-KO 29、WT-KO 15、WT-OE 4 个显著 ASV</li>
+                </ul>
+                <a class="btn btn-secondary btn-small" href="results.html#cra002352">查看结果 →</a>
+              </div>
+              <div class="card">
+                <h3>soil_microb · 90 样本</h3>
+                <ul>
+                  <li>1,245 个特征，3 生态位 × 3 施肥 × 2 轮作</li>
+                  <li>生态位 PERMANOVA R² = 64.9%，P = 0.001</li>
+                  <li>Bulk soil 中施肥 R² = 46.3%，P = 0.001；轮作不显著（P = 0.618）</li>
+                  <li>属水平 Wilcoxon：每个生态位对比 72–79 个差异属（FDR &lt; 0.05）</li>
+                </ul>
+                <a class="btn btn-secondary btn-small" href="results.html#soil-microb">查看结果 →</a>
+              </div>
+            </div>
+            <p style="margin-top:14px;font-size:13.5px">这些数字是基准预期，不是强加给新数据的固定结果；每个数据集都应报告自身实际参数与结果。完整说明见 <a href="skill/soil-16s-amplicon-workflow/references/demo_results.md">references/demo_results.md</a>。</p>
+          </section>
+
+          <section class="doc-section" id="files">
+            <h2>文件清单</h2>
+            <div class="table-wrap">
+              <table class="data">
+                <thead><tr><th>文件</th><th>作用</th></tr></thead>
+                <tbody>
+                  <tr><td><a href="skill/soil-16s-amplicon-workflow/SKILL.md"><code>SKILL.md</code></a></td><td>能力说明、输入契约、运行与验证规范</td></tr>
+                  <tr><td><a href="skill/soil-16s-amplicon-workflow/agents/openai.yaml"><code>agents/openai.yaml</code></a></td><td>UI 显示名称、简介与默认调用提示</td></tr>
+                  <tr><td><a href="skill/soil-16s-amplicon-workflow/scripts/run_easyamplicon_core.ps1"><code>scripts/run_easyamplicon_core.ps1</code></a></td><td>原始 FASTQ → 结果目录的端到端流程</td></tr>
+                  <tr><td><a href="skill/soil-16s-amplicon-workflow/scripts/run_microeco_downstream.R"><code>scripts/run_microeco_downstream.R</code></a></td><td>microeco 下游统计与环境因子分析</td></tr>
+                  <tr><td><a href="skill/soil-16s-amplicon-workflow/scripts/summarize_results.R"><code>scripts/summarize_results.R</code></a></td><td>自动生成中文 Markdown 结果摘要</td></tr>
+                  <tr><td><a href="skill/soil-16s-amplicon-workflow/scripts/check_environment.ps1"><code>scripts/check_environment.ps1</code></a></td><td>检查 R、R 包、外部程序与数据库</td></tr>
+                  <tr><td><a href="skill/soil-16s-amplicon-workflow/scripts/install_R_packages.R"><code>scripts/install_R_packages.R</code></a></td><td>R 包安装参考清单</td></tr>
+                  <tr><td><a href="skill/soil-16s-amplicon-workflow/references/environment.md"><code>references/environment.md</code></a></td><td>环境版本、Windows 路径与重建步骤</td></tr>
+                  <tr><td><a href="skill/soil-16s-amplicon-workflow/references/workflow.md"><code>references/workflow.md</code></a></td><td>详细算法、参数与输出结构、排错</td></tr>
+                  <tr><td><a href="skill/soil-16s-amplicon-workflow/references/demo_results.md"><code>references/demo_results.md</code></a></td><td>官方演示数据基准结果</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Soil 16S Amplicon Workflow · Codex Skill</p>
+      <div class="footer-links">
+        <a href="index.html">首页</a>
+        <a href="results.html">演示结果</a>
+        <a id="repo-link-footer" href="https://github.com/J-Amei/soil-16s-amplicon-workflow" target="_blank" rel="noopener">GitHub 仓库</a>
+      </div>
+    </div>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>

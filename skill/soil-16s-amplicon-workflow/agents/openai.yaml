@@ -1,0 +1,5 @@
+interface:
+  display_name: "Soil 16S Amplicon Workflow"
+  short_description: "Run soil 16S rRNA EasyAmplicon + microeco workflows"
+  brand_color: "#2f6f4e"
+  default_prompt: "Use $soil-16s-amplicon-workflow to analyze my soil 16S rRNA data and generate a results report."

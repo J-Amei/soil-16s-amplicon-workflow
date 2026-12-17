@@ -1,0 +1,368 @@
+{
+  "id": "soil_microb",
+  "title": "microeco 官方农田土壤数据集",
+  "subtitle": "soil_microb · 90 个样本 · 玉米农田土壤 / 根际 / 内生菌群",
+  "source": "https://github.com/ChiLiubio/microeco",
+  "source_label": "microeco / soil_microb",
+  "note": "农田轮作 × 施肥试验的原核 16S 数据（DOI: 10.1007/s11104-024-06847-9），直接使用 microeco 内置特征表、物种表与样本信息",
+  "run": {
+    "layout": "processed feature table",
+    "method": "microeco",
+    "taxonomy": "Genus（属水平）"
+  },
+  "kpis": [
+    {
+      "label": "样本数",
+      "value": "90"
+    },
+    {
+      "label": "特征数",
+      "value": "1,245"
+    },
+    {
+      "label": "生态位",
+      "value": "3"
+    },
+    {
+      "label": "Shannon（Bulk）",
+      "value": "6.40"
+    },
+    {
+      "label": "Shannon（Rhizo）",
+      "value": "5.82"
+    },
+    {
+      "label": "Shannon（Endo）",
+      "value": "2.62"
+    }
+  ],
+  "alpha": {
+    "groups": ["Bulk soil", "Rhizosphere", "Endophyte"],
+    "metrics": ["Observed", "Chao1", "Shannon", "Simpson"],
+    "means": {
+      "Bulk soil": {
+        "Observed": 1060.33,
+        "Chao1": 1060.33,
+        "Shannon": 6.4,
+        "Simpson": 0.997
+      },
+      "Endophyte": {
+        "Observed": 253.73,
+        "Chao1": 253.73,
+        "Shannon": 2.62,
+        "Simpson": 0.713
+      },
+      "Rhizosphere": {
+        "Observed": 923.37,
+        "Chao1": 923.37,
+        "Shannon": 5.82,
+        "Simpson": 0.982
+      }
+    },
+    "kw": {
+      "Observed": {
+        "p": 1.96e-15,
+        "sig": "***",
+        "method": "Kruskal-Wallis Rank Sum Test"
+      },
+      "Chao1": {
+        "p": 1.96e-15,
+        "sig": "***",
+        "method": "Kruskal-Wallis Rank Sum Test"
+      },
+      "Shannon": {
+        "p": 1.77e-17,
+        "sig": "***",
+        "method": "Kruskal-Wallis Rank Sum Test"
+      },
+      "Simpson": {
+        "p": 1.33e-17,
+        "sig": "***",
+        "method": "Kruskal-Wallis Rank Sum Test"
+      }
+    }
+  },
+  "permanova": [
+    {
+      "label": "生态位（全部样本）",
+      "factor": "Compartment",
+      "df": 2,
+      "r2": 64.9,
+      "f": 80.33,
+      "p": 0.001,
+      "sig": "***"
+    },
+    {
+      "label": "施肥（全部样本）",
+      "factor": "Fertilization",
+      "df": 2,
+      "r2": 6.4,
+      "f": 2.97,
+      "p": 0.019,
+      "sig": "*"
+    },
+    {
+      "label": "轮作（全部样本）",
+      "factor": "Cropping",
+      "df": 1,
+      "r2": 0.6,
+      "f": 0.56,
+      "p": 0.603,
+      "sig": null
+    },
+    {
+      "label": "施肥（仅 Bulk soil）",
+      "factor": "Fertilization",
+      "df": 2,
+      "r2": 46.3,
+      "f": 11.63,
+      "p": 0.001,
+      "sig": "***"
+    },
+    {
+      "label": "轮作（仅 Bulk soil）",
+      "factor": "Cropping",
+      "df": 1,
+      "r2": 2.3,
+      "f": 0.65,
+      "p": 0.618,
+      "sig": null
+    }
+  ],
+  "phylum": [
+    {
+      "phylum": "Proteobacteria",
+      "Bulk": 28.4,
+      "Rhizo": 53.2,
+      "Endo": 95.1
+    },
+    {
+      "phylum": "Acidobacteriota",
+      "Bulk": 25.2,
+      "Rhizo": 16.5,
+      "Endo": 0.2
+    },
+    {
+      "phylum": "Actinobacteriota",
+      "Bulk": 13.6,
+      "Rhizo": 7.6,
+      "Endo": 2.1
+    },
+    {
+      "phylum": "Bacteroidota",
+      "Bulk": 7.5,
+      "Rhizo": 8.9,
+      "Endo": 1.7
+    },
+    {
+      "phylum": "Gemmatimonadota",
+      "Bulk": 11.2,
+      "Rhizo": 5.2,
+      "Endo": 0.1
+    },
+    {
+      "phylum": "Crenarchaeota",
+      "Bulk": 3.7,
+      "Rhizo": 1.6,
+      "Endo": 0
+    },
+    {
+      "phylum": "Chloroflexi",
+      "Bulk": 2.4,
+      "Rhizo": 1.4,
+      "Endo": 0.1
+    },
+    {
+      "phylum": "Armatimonadota",
+      "Bulk": 1.7,
+      "Rhizo": 1.5,
+      "Endo": 0.2
+    }
+  ],
+  "diff": [
+    {
+      "comparison": "Bulk soil - Rhizosphere",
+      "total": 72,
+      "top": [
+        {
+          "genus": "Sphingobium",
+          "group": "Rhizosphere",
+          "log2fc": -2.92,
+          "fdr": 4.19e-17
+        },
+        {
+          "genus": "Sphingomonas",
+          "group": "Rhizosphere",
+          "log2fc": -2.21,
+          "fdr": 4.19e-17
+        },
+        {
+          "genus": "Pseudomonas",
+          "group": "Rhizosphere",
+          "log2fc": -2.03,
+          "fdr": 4.19e-17
+        },
+        {
+          "genus": "Mucilaginibacter",
+          "group": "Rhizosphere",
+          "log2fc": -2.48,
+          "fdr": 8.21e-17
+        },
+        {
+          "genus": "Gemmatimonas",
+          "group": "Bulk soil",
+          "log2fc": 1.23,
+          "fdr": 8.21e-17
+        },
+        {
+          "genus": "Massilia",
+          "group": "Rhizosphere",
+          "log2fc": -2.55,
+          "fdr": 1.58e-16
+        },
+        {
+          "genus": "Novosphingobium",
+          "group": "Rhizosphere",
+          "log2fc": -1.56,
+          "fdr": 2.67e-16
+        },
+        {
+          "genus": "Nocardioides",
+          "group": "Bulk soil",
+          "log2fc": 0.88,
+          "fdr": 4.54e-16
+        }
+      ]
+    },
+    {
+      "comparison": "Bulk soil - Endophyte",
+      "total": 79,
+      "top": [
+        {
+          "genus": "Subgroup_7",
+          "group": "Bulk soil",
+          "log2fc": 27.63,
+          "fdr": 4.19e-17
+        },
+        {
+          "genus": "Vicinamibacteraceae",
+          "group": "Bulk soil",
+          "log2fc": 27.62,
+          "fdr": 4.19e-17
+        },
+        {
+          "genus": "Ellin6067",
+          "group": "Bulk soil",
+          "log2fc": 27.61,
+          "fdr": 4.19e-17
+        },
+        {
+          "genus": "RB41",
+          "group": "Bulk soil",
+          "log2fc": 27.39,
+          "fdr": 4.19e-17
+        },
+        {
+          "genus": "Flavisolibacter",
+          "group": "Bulk soil",
+          "log2fc": 27.1,
+          "fdr": 4.19e-17
+        },
+        {
+          "genus": "WD2101_soil_group",
+          "group": "Bulk soil",
+          "log2fc": 26.91,
+          "fdr": 4.19e-17
+        },
+        {
+          "genus": "Roseisolibacter",
+          "group": "Bulk soil",
+          "log2fc": 26.88,
+          "fdr": 4.19e-17
+        },
+        {
+          "genus": "Candidatus_Solibacter",
+          "group": "Bulk soil",
+          "log2fc": 26.69,
+          "fdr": 4.19e-17
+        }
+      ]
+    },
+    {
+      "comparison": "Rhizosphere - Endophyte",
+      "total": 79,
+      "top": [
+        {
+          "genus": "Flavisolibacter",
+          "group": "Rhizosphere",
+          "log2fc": 26.89,
+          "fdr": 4.19e-17
+        },
+        {
+          "genus": "Ellin6067",
+          "group": "Rhizosphere",
+          "log2fc": 26.8,
+          "fdr": 4.19e-17
+        },
+        {
+          "genus": "Vicinamibacteraceae",
+          "group": "Rhizosphere",
+          "log2fc": 26.74,
+          "fdr": 4.19e-17
+        },
+        {
+          "genus": "Subgroup_7",
+          "group": "Rhizosphere",
+          "log2fc": 26.53,
+          "fdr": 4.19e-17
+        },
+        {
+          "genus": "Parafilimonas",
+          "group": "Rhizosphere",
+          "log2fc": 26.33,
+          "fdr": 4.19e-17
+        },
+        {
+          "genus": "Candidatus_Solibacter",
+          "group": "Rhizosphere",
+          "log2fc": 26.31,
+          "fdr": 4.19e-17
+        },
+        {
+          "genus": "RB41",
+          "group": "Rhizosphere",
+          "log2fc": 26.24,
+          "fdr": 4.19e-17
+        },
+        {
+          "genus": "WD2101_soil_group",
+          "group": "Rhizosphere",
+          "log2fc": 26.22,
+          "fdr": 4.19e-17
+        }
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "file": "figures/soil_alpha_shannon.png",
+      "title": "Shannon α 多样性（Kruskal-Wallis P = 1.8×10⁻¹⁷）"
+    },
+    {
+      "file": "figures/soil_pcoa_compartment.png",
+      "title": "Bray-Curtis PCoA（按生态位；PERMANOVA R² = 64.9%, P = 0.001）"
+    },
+    {
+      "file": "figures/soil_pcoa_fertilization.png",
+      "title": "Bulk soil 中施肥处理的 PCoA（R² = 46.3%, P = 0.001）"
+    },
+    {
+      "file": "figures/soil_diff_genus.png",
+      "title": "Bulk soil vs Rhizosphere 差异属（Wilcoxon，FDR < 0.05）"
+    },
+    {
+      "file": "figures/soil_phylum.png",
+      "title": "门水平相对丰度（按生态位）"
+    }
+  ]
+}
